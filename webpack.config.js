@@ -68,10 +68,6 @@ module.exports = {
         uuid: {
           singleton: true,
         },
-        '@plantitude/sdk': {
-          singleton: true,
-          requiredVersion: '0.1.0',
-        },
       },
     }),
     new HtmlWebpackPlugin({

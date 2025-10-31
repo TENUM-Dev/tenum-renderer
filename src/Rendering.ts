@@ -1,6 +1,5 @@
 import { v4 as uuid } from 'uuid';
 import React, { JSXElementConstructor } from "react";
-import { NodeData, JsNodeTree } from "@plantitude/sdk";
 import {
     presentationalComponentsRegistry,
     webComponentsRegistry,
@@ -8,6 +7,7 @@ import {
     moduleFederationSources,
     type ModuleFederationSource
 } from "./Registry";
+import { type NodeData, type JsNodeTree } from "./types";
 
 const separateEventHandlers = (props: Record<string, any>): {
     eventHandlers: Record<string, Function>,
@@ -162,7 +162,7 @@ export const renderNode = (
         }
         else if (registryType === 'webComponent') {
             const { tagName, scriptUrl, eventMap = {} } = resolvedComponent;
-            const { eventHandlers: handlers, otherProps } = separateEventHandlers(node.props);
+            const { eventHandlers: handlers, otherProps } = separateEventHandlers(node.props ?? {});
 
             setTimeout(() => loadScript(scriptUrl).catch(console.error), 0);
 
@@ -190,7 +190,7 @@ export const renderNode = (
         }
         else if (registryType === 'moduleFederation') {
             const { tag, eventMap = {} } = resolvedComponent;
-            const { eventHandlers: handlers, otherProps } = separateEventHandlers(node.props);
+            const { eventHandlers: handlers, otherProps } = separateEventHandlers(node.props ?? {});
 
             if (moduleFederationSource) {
                 loadModuleFederation({
