@@ -43,30 +43,27 @@ module.exports = {
       shared: {
         react: {
           singleton: true,
-          requiredVersion: '^18.3.1',
+          requiredVersion: false,
         },
         'react-dom': {
           singleton: true,
-          requiredVersion: '^18.3.1',
+          requiredVersion: false,
         },
         '@chakra-ui/react': {
           singleton: true,
-          requiredVersion: '^2.10.9',
+          requiredVersion: false,
         },
         '@emotion/react': {
           singleton: true,
-          requiredVersion: '^11.14.0',
+          requiredVersion: false,
         },
         '@emotion/styled': {
           singleton: true,
-          requiredVersion: '^11.14.1',
+          requiredVersion: false,
         },
         'framer-motion': {
           singleton: true,
-          requiredVersion: '^12.23.16',
-        },
-        uuid: {
-          singleton: true,
+          requiredVersion: false,
         },
       },
     }),
