@@ -26,6 +26,18 @@ const separateEventHandlers = (props: Record<string, any>): {
     }, { eventHandlers: {}, otherProps: {} });
 };
 
+const convertBooleanPropsToStrings = (props: Record<string, any>): Record<string, any> => {
+    const converted: Record<string, any> = {};
+    for (const [key, value] of Object.entries(props)) {
+        if (typeof value === 'boolean') {
+            converted[key] = String(value);
+        } else {
+            converted[key] = value;
+        }
+    }
+    return converted;
+};
+
 const attachEventListeners = (
     element: HTMLElement,
     handlers: Record<string, Function>,
@@ -163,6 +175,8 @@ export const renderNode = (
         else if (registryType === 'webComponent') {
             const { tagName, scriptUrl, eventMap = {} } = resolvedComponent;
             const { eventHandlers: handlers, otherProps } = separateEventHandlers(node.props ?? {});
+            // Convert boolean props to strings so React doesn't omit false values
+            const stringifiedProps = convertBooleanPropsToStrings(otherProps);
 
             setTimeout(() => loadScript(scriptUrl).catch(console.error), 0);
 
@@ -170,7 +184,7 @@ export const renderNode = (
             const trackedHandlers: Array<{ event: string, handler: EventListener }> = [];
 
             return React.createElement(tagName, {
-                ...otherProps,
+                ...stringifiedProps,
                 id: nodeId,
                 key: nodeId || uuid(),
                 ref: (element: HTMLElement | null) => {
@@ -191,6 +205,8 @@ export const renderNode = (
         else if (registryType === 'moduleFederation') {
             const { tag, eventMap = {} } = resolvedComponent;
             const { eventHandlers: handlers, otherProps } = separateEventHandlers(node.props ?? {});
+            // Convert boolean props to strings so React doesn't omit false values
+            const stringifiedProps = convertBooleanPropsToStrings(otherProps);
 
             if (moduleFederationSource) {
                 loadModuleFederation({
@@ -205,7 +221,7 @@ export const renderNode = (
             const trackedHandlers: Array<{ event: string, handler: EventListener }> = [];
 
             return React.createElement(tag, {
-                ...otherProps,
+                ...stringifiedProps,
                 id: nodeId,
                 key: nodeId || uuid(),
                 ref: (element: HTMLElement | null) => {
