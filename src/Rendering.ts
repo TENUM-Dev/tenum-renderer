@@ -105,8 +105,13 @@ export const renderNode = (
     nodeId: string,
     dynamicRenderer?: (name: string) => React.ReactElement | null
 ): React.ReactElement => {
+    console.log('[renderNode] Called with nodeId:', nodeId, 'node:', nodes[nodeId]);
     try {
         const node = nodes[nodeId];
+
+        if (node?.type) {
+            console.log('[renderNode] Node type:', node.type, 'props:', node.props);
+        }
         if (!node) {
             throw new Error(`Could not find node with id ${nodeId}`);
         }
@@ -208,6 +213,13 @@ export const renderNode = (
             // Convert boolean props to strings so React doesn't omit false values
             const stringifiedProps = convertBooleanPropsToStrings(otherProps);
 
+            if (tag === 'chakra-collapse') {
+                console.log('[Rendering] Collapse props:', {
+                    original: otherProps,
+                    stringified: stringifiedProps
+                });
+            }
+
             if (moduleFederationSource) {
                 loadModuleFederation({
                     tag,
@@ -221,7 +233,6 @@ export const renderNode = (
             const trackedHandlers: Array<{ event: string, handler: EventListener }> = [];
 
             return React.createElement(tag, {
-                ...stringifiedProps,
                 id: nodeId,
                 key: nodeId || uuid(),
                 ref: (element: HTMLElement | null) => {
@@ -234,6 +245,13 @@ export const renderNode = (
 
                     if (element) {
                         elementRef = element;
+
+                        Object.entries(stringifiedProps).forEach(([key, value]) => {
+                            if (value != null) {
+                                element.setAttribute(key.toLowerCase(), String(value));
+                            }
+                        });
+
                         attachEventListeners(element, handlers, eventMap, trackedHandlers);
                     }
                 }
@@ -357,6 +375,7 @@ export const createComponent = async (
 export const generateJSX = (
     nodeTree: JsNodeTree
 ) => {
+    console.log('[generateJSX] Called with nodeTree:', nodeTree);
     return renderNode(nodeTree, "root");
 };
 
